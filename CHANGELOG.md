@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.2
+
+- Updated for patch 12.1.5.
+
 ## v1.1.1
 
 - **Perfect Combo is stricter.** If Soul Reaper or Blightfall sits ready for more than 3 seconds before you cast it, the run no longer counts as a Perfect Combo and the finale is skipped. Putrefy only breaks it if cast after its card has expired.
