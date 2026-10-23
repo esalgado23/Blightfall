@@ -563,13 +563,13 @@ local function BuildStyle(page)
             function(v)
                 db().custom.sounds[event] = v
                 BFH:RefreshSoundState()
-                BFH:PlaySoundEntry(v)
+                BFH:PlayPreviewSound(v)
             end)
         dd:SetPoint("TOPLEFT", page, "TOPLEFT", 16, page.y)
         LockedBy(dd, SoundsEditable)
 
         local listen = Button(page, "Listen", 80, function()
-            BFH:PlaySoundEntry(BFH.sounds[event])
+            BFH:PlayPreviewSound(BFH.sounds[event])
         end)
         listen:SetPoint("LEFT", dd, "RIGHT", 10, -5)
 

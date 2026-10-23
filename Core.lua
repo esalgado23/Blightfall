@@ -258,17 +258,32 @@ function BFH:PlaySoundEntry(key)
     local s = self.SOUND_BY_KEY[key]
     if not s then return end
     local channel = self.db.soundChannel or "Master"
+    local _, handle
     if s.kit then
-        if SOUNDKIT and SOUNDKIT[s.kit] then PlaySound(SOUNDKIT[s.kit], channel) end
+        if SOUNDKIT and SOUNDKIT[s.kit] then _, handle = PlaySound(SOUNDKIT[s.kit], channel) end
     elseif s.file then
-        PlaySoundFile(self.MEDIA .. s.file, channel)
+        _, handle = PlaySoundFile(self.MEDIA .. s.file, channel)
     end
+    return handle
+end
+
+-- Plays a sound for a preview or a settings button, cutting off the previous
+-- one so repeated clicks restart it instead of piling up.
+function BFH:PlayPreviewSound(key)
+    self:StopPreviewSound()
+    self.previewSound = self:PlaySoundEntry(key)
+end
+
+function BFH:StopPreviewSound()
+    if self.previewSound and StopSound then StopSound(self.previewSound) end
+    self.previewSound = nil
 end
 
 -- Plays the sound attached to one moment of the sequence.
 function BFH:PlayEvent(event)
     local key = self.sounds and self.sounds[event]
-    if key and key ~= "none" then self:PlaySoundEntry(key) end
+    if not key or key == "none" then return end
+    if self.preview then self:PlayPreviewSound(key) else self:PlaySoundEntry(key) end
 end
 
 -- Random burning-card sound as a Putrefy card is used. A combo preset shows
@@ -276,7 +291,8 @@ end
 function BFH:PlayCardBurn()
     if self.comboMode or not self.cardBurn then return end
     local list = self.CARD_BURN
-    self:PlaySoundEntry(list[math.random(#list)])
+    local key = list[math.random(#list)]
+    if self.preview then self:PlayPreviewSound(key) else self:PlaySoundEntry(key) end
 end
 
 function BFH:ApplySoundPreset(presetKey)
@@ -350,8 +366,12 @@ function BFH:OnOnUseStarted(stage)
 end
 
 -- Plays the finale sound, then its animation once the two line up.
-function BFH:StartCelebration()
-    self:PlaySoundEntry(self.db.celebrationSound)
+function BFH:StartCelebration(preview)
+    if preview then
+        self:PlayPreviewSound(self.db.celebrationSound)
+    else
+        self:PlaySoundEntry(self.db.celebrationSound)
+    end
     self.celebrationToken = (self.celebrationToken or 0) + 1
     local token = self.celebrationToken
     C_Timer.After(CELEBRATION_DELAY, function()

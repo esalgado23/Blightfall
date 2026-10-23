@@ -468,7 +468,7 @@ end
 -- Shows the finale on demand from the settings window.
 function BFH:PreviewCelebration()
     self:StopCelebration()
-    self:StartCelebration()
+    self:StartCelebration(true)
 end
 
 function BFH:ClearMain()
@@ -491,6 +491,7 @@ end
 function BFH:StartPreview(stage, silent)
     if not display then return end
     self:ClearAll()
+    self:StopPreviewSound()
     self.preview = stage
     self.previewCycle = 1
     self.previewNext = nil
@@ -511,6 +512,7 @@ function BFH:StopPreview()
     self.previewTest = nil
     self.previewSilent = nil
     self:ClearAll()
+    self:StopPreviewSound()
 end
 
 -- Shows what a Ready sound is like in context: the tail of the loading
@@ -518,6 +520,7 @@ end
 function BFH:TestWithAnimation(stage)
     if not display or not PREFIX[stage] then return end
     self:StopPreview()
+    self:StopPreviewSound()
     self.preview = stage
     self.previewCycle = 1
     self.previewNext = nil

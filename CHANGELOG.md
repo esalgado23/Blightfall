@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.3
+
+- Fixed a bug that let players accidentally spam the preview sound.
+
 ## v1.1.2
 
 - Updated for patch 12.1.5.
