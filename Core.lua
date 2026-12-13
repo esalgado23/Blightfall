@@ -484,14 +484,15 @@ function BFH:HasPutrefy()
 end
 
 -- Re-reads which spells are known and drops a timer for one that is gone.
+-- Without Blightfall there is no sequence at all, so any timer goes.
 function BFH:RefreshTalentState()
     self.hasSoulReaper = self:HasSoulReaper()
     self.hasBlightfall = self:HasBlightfall()
     self.hasPutrefy = self:HasPutrefy()
 
-    if not self.preview then
-        if (self.stage == "SOUL" and not self.hasSoulReaper)
-            or (self.stage == "BLIGHT" and not self.hasBlightfall)
+    if self.stage and not self.preview then
+        if not self.hasBlightfall
+            or (self.stage == "SOUL" and not self.hasSoulReaper)
             or (self.stage == "PUTREFY" and not self.hasPutrefy) then
             self:ClearMain()
         end
@@ -517,11 +518,7 @@ function BFH:OnDarkTransformation()
 
     self.comboOK = true
 
-    if self.hasSoulReaper then
-        self:ShowStage("SOUL")
-    elseif self.hasBlightfall then
-        self:ShowStage("BLIGHT")
-    end
+    self:ShowStage(self.hasSoulReaper and "SOUL" or "BLIGHT")
 end
 
 -- A spell left waiting this long after it showed ready no longer counts as a perfect combo.
@@ -543,13 +540,9 @@ function BFH:OnSoulReaper()
     -- Transformation left, so Blightfall inherits a window that much shorter.
     local late = self:WaitedAfterReady()
     self:PlayOnUse("SOUL")
-    if self.hasBlightfall then
-        local window = self:GetStageDuration("BLIGHT") - late
-        self:Debug("Blightfall window:", string.format("%.1fs", window), "after being late", string.format("%.1fs", late))
-        self:ShowStage("BLIGHT", window)
-    else
-        self:ClearMain()
-    end
+    local window = self:GetStageDuration("BLIGHT") - late
+    self:Debug("Blightfall window:", string.format("%.1fs", window), "after being late", string.format("%.1fs", late))
+    self:ShowStage("BLIGHT", window)
 end
 
 -- Blightfall cast: shows a Putrefy card, or ends the run if Soul Reaper is still up.
@@ -586,7 +579,8 @@ function BFH:MissCombo(reason)
     self:Debug("combo broken:", reason)
 end
 
--- Routes one of the player's casts into the sequence.
+-- Routes one of the player's casts into the sequence. Builds without Blightfall
+-- have no sequence to time, so their casts are ignored.
 function BFH:HandleSpell(spellID)
     if IsSecret(spellID) then
         self:Debug("cast with hidden spell ID ignored")
@@ -595,6 +589,7 @@ function BFH:HandleSpell(spellID)
     self.hasSoulReaper = self:HasSoulReaper()
     self.hasBlightfall = self:HasBlightfall()
     self.hasPutrefy = self:HasPutrefy()
+    if not self.hasBlightfall then return end
 
     if spellID == self.SPELL.DARK_TRANSFORMATION then
         self:Debug("Dark Transformation cast")

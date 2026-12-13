@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.5
+
+- Fixed the Soul Reaper animation showing up even when Blightfall wasn't part of your build. Without the Blightfall talent, the addon now stays completely idle.
+
 ## v1.1.4
 
 - Updated for patch 12.1.7.
